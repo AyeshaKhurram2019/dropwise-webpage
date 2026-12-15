@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yield Calculator - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="calculator.html" class="active">Calculator</a>
+                <a href="scenarios.html">Scenarios</a>
+                <a href="tank.html">Tank & Savings</a>
+                <a href="cities.html">City Profiles</a>
+                <a href="checklist.html">Readiness Check</a>
+                <a href="summary.html">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Rooftop Rainwater Yield Calculator</h2>
+            <p>Enter your roof dimensions, roof surface material, and rainfall depth. Formula: <strong>Area (m²) × Rainfall (mm) × Runoff Coefficient × 0.90</strong> (after 10% first-flush loss).</p>
+
+            <div class="grid-2" style="margin-top: 16px;">
+                <div>
+                    <div class="form-group">
+                        <label for="unitSelect">1. Roof Area Unit</label>
+                        <select id="unitSelect">
+                            <option value="1">Square metres (m²)</option>
+                            <option value="2">Square feet (sq.ft)</option>
+                            <option value="3">Marla (1 Marla = 25.2929 m²)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="areaInput">2. Enter Roof Area</label>
+                        <input type="number" id="areaInput" min="0.1" step="0.1" placeholder="e.g. 10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="roofSelect">3. Roof Material (Runoff Coefficient)</label>
+                        <select id="roofSelect">
+                            <option value="0">Concrete (RCC) - 85% runoff</option>
+                            <option value="1">Clay / concrete tiles - 80% runoff</option>
+                            <option value="2">Metal sheet - 90% runoff</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rainInput">4. Rainfall in mm (Month, Season, or Storm)</label>
+                        <input type="number" id="rainInput" min="0.1" step="0.1" placeholder="e.g. 120">
+                    </div>
+
+                    <button class="btn" onclick="calculateYield()">Calculate &amp; Save</button>
+                    <a href="scenarios.html" class="btn btn-secondary">Next: Compare Scenarios</a>
+                </div>
+
+                <div>
+                    <div class="stat-box" style="margin-bottom: 14px;">
+                        <div class="label">Converted Roof Area</div>
+                        <div class="value" id="outArea">0.0 m²</div>
+                    </div>
+                    <div class="stat-box" style="margin-bottom: 14px;">
+                        <div class="label">Collected Water (Litres)</div>
+                        <div class="value" id="outLitres">0 Litres</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Collected Volume (Cubic Metres)</div>
+                        <div class="value" id="outCubic">0.00 m³</div>
+                    </div>
+                    <div class="note-box" id="calcNote">
+                        Enter values and click Calculate &amp; Save to update all pages.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        var ROOF_COEFF = [0.85, 0.80, 0.90];
+        var ROOF_NAMES = ["Concrete (RCC)", "Clay / concrete tiles", "Metal sheet"];
+
+        window.onload = function() {
+            var savedArea = parseFloat(localStorage.getItem("dw_areaM2")) || 0;
+            var savedRoof = parseInt(localStorage.getItem("dw_roofIndex")) || 0;
+            var savedRain = parseFloat(localStorage.getItem("dw_rainfallMm")) || 0;
+            if (savedArea > 0) {
+                document.getElementById("unitSelect").value = "1";
+                document.getElementById("areaInput").value = savedArea.toFixed(2);
+                document.getElementById("roofSelect").value = savedRoof;
+            }
+            if (savedRain > 0) {
+                document.getElementById("rainInput").value = savedRain;
+            }
+            if (savedArea > 0 && savedRain > 0) {
+                calculateYield();
+            }
+        };
+
+        function calculateYield() {
+            var unit = parseInt(document.getElementById("unitSelect").value);
+            var rawArea = parseFloat(document.getElementById("areaInput").value);
+            var roofIdx = parseInt(document.getElementById("roofSelect").value);
+            var rainMm = parseFloat(document.getElementById("rainInput").value);
+
+            if (isNaN(rawArea) || rawArea <= 0 || isNaN(rainMm) || rainMm <= 0) {
+                document.getElementById("calcNote").textContent = "Please enter valid positive numbers for roof area and rainfall.";
+                return;
+            }
+
+            var areaM2 = rawArea;
+            if (unit === 2) areaM2 = rawArea * 0.092903;
+            if (unit === 3) areaM2 = rawArea * 25.2929;
+
+            var litres = areaM2 * rainMm * ROOF_COEFF[roofIdx] * 0.90;
+            var cubicM = litres / 1000.0;
+
+            localStorage.setItem("dw_areaM2", areaM2);
+            localStorage.setItem("dw_roofIndex", roofIdx);
+            localStorage.setItem("dw_rainfallMm", rainMm);
+            localStorage.setItem("dw_lastLitres", litres);
+
+            document.getElementById("outArea").textContent = areaM2.toFixed(1) + " m²";
+            document.getElementById("outLitres").textContent = Math.round(litres).toLocaleString() + " Litres";
+            document.getElementById("outCubic").textContent = cubicM.toFixed(2) + " m³";
+            document.getElementById("calcNote").textContent =
+                "Saved: " + areaM2.toFixed(1) + " m² (" + ROOF_NAMES[roofIdx] + ") at " + rainMm.toFixed(1) + " mm rainfall.";
+        }
+    </script>
+</body>
+  </html>
