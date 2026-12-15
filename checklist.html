@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Readiness Check - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="calculator.html">Calculator</a>
+                <a href="scenarios.html">Scenarios</a>
+                <a href="tank.html">Tank & Savings</a>
+                <a href="cities.html">City Profiles</a>
+                <a href="checklist.html" class="active">Readiness Check</a>
+                <a href="summary.html">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>4-Stage Filtration Guide</h2>
+            <div class="grid-2">
+                <div class="note-box">
+                    <strong>1. Gutter Mesh:</strong> Blocks dry leaves, twigs, and large debris at the roof edge.
+                </div>
+                <div class="note-box">
+                    <strong>2. First-Flush Pipe:</strong> Diverts the initial 10% dusty roof runoff away from the tank.
+                </div>
+                <div class="note-box">
+                    <strong>3. Sand &amp; Gravel Filter:</strong> Cleans fine silt and suspended particles before storage.
+                </div>
+                <div class="note-box">
+                    <strong>4. Covered Opaque Tank:</strong> Prevents sunlight, algae growth, and mosquitoes.
+                </div>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Site Readiness Checklist</h2>
+            <p>Check each item that is ready at your house to calculate your site readiness score.</p>
+
+            <div style="margin-top: 14px;">
+                <label class="checklist-item">
+                    <input type="checkbox" class="chk" onchange="updateScore()">
+                    Roof is free from toxic or rusty paint
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="chk" onchange="updateScore()">
+                    Gutters and downpipes are properly connected
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="chk" onchange="updateScore()">
+                    First-flush drain cap is installed
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="chk" onchange="updateScore()">
+                    Storage tank has a tight, opaque lid
+                </label>
+                <label class="checklist-item">
+                    <input type="checkbox" class="chk" onchange="updateScore()">
+                    Overflow pipe leads safely to a drain or garden
+                </label>
+            </div>
+
+            <div class="stat-box" style="margin-top: 14px;">
+                <div class="label">Site Readiness Score</div>
+                <div class="value" id="scoreOut">0 / 5 (0%)</div>
+            </div>
+
+            <div style="margin-top: 14px;">
+                <a href="summary.html" class="btn">Next: View Final Summary</a>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        window.onload = function() {
+            var saved = JSON.parse(localStorage.getItem("dw_checks") || "[false,false,false,false,false]");
+            var boxes = document.querySelectorAll(".chk");
+            for (var i = 0; i < boxes.length; i++) {
+                boxes[i].checked = !!saved[i];
+            }
+            updateScore();
+        };
+
+        function updateScore() {
+            var boxes = document.querySelectorAll(".chk");
+            var state = [];
+            var count = 0;
+            for (var i = 0; i < boxes.length; i++) {
+                state.push(boxes[i].checked);
+                if (boxes[i].checked) count++;
+            }
+            var pct = count * 20;
+            localStorage.setItem("dw_checks", JSON.stringify(state));
+            localStorage.setItem("dw_readinessPct", pct);
+            document.getElementById("scoreOut").textContent = count + " / 5 (" + pct + "%)";
+        }
+    </script>
+</body>
+</html>
