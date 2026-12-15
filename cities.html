@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>City Profiles - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="calculator.html">Calculator</a>
+                <a href="scenarios.html">Scenarios</a>
+                <a href="tank.html">Tank & Savings</a>
+                <a href="cities.html" class="active">City Profiles</a>
+                <a href="checklist.html">Readiness Check</a>
+                <a href="summary.html">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Yearly Rainfall &amp; Collection Report by City</h2>
+            <p>Select one of the 5 Pakistani cities to inspect monthly rainfall (mm), harvested water (Litres), and tanker savings (PKR) using your active roof setup.</p>
+
+            <div class="grid-2" style="margin-top: 14px;">
+                <div class="form-group">
+                    <label for="citySelect">Select City</label>
+                    <select id="citySelect" onchange="renderCityTable()">
+                        <option value="0">Islamabad</option>
+                        <option value="1">Lahore</option>
+                        <option value="2">Karachi</option>
+                        <option value="3">Peshawar</option>
+                        <option value="4">Quetta</option>
+                    </select>
+                </div>
+                <div style="display: flex; align-items: flex-end; padding-bottom: 14px;">
+                    <button class="btn" onclick="renderCityTable()">Refresh City Report</button>
+                    <a href="checklist.html" class="btn btn-secondary">Next: Readiness Check</a>
+                </div>
+            </div>
+
+            <div class="grid-3" style="margin-top: 8px;">
+                <div class="stat-box">
+                    <div class="label">Annual City Rainfall</div>
+                    <div class="value" id="cityRainTotal">0 mm</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">Annual Water Collected</div>
+                    <div class="value" id="cityLitresTotal">0 Litres</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">Annual Tanker Savings</div>
+                    <div class="value" id="citySavingsTotal">PKR 0</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Rainfall (mm)</th>
+                        <th>Collected (Litres)</th>
+                        <th>Saved (PKR)</th>
+                        <th>Monthly Chart</th>
+                    </tr>
+                </thead>
+                <tbody id="cityTableBody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        var CITY_NAMES = ["Islamabad", "Lahore", "Karachi", "Peshawar", "Quetta"];
+        var CITY_RAIN = [
+            [60, 70, 80, 55, 35, 70, 300, 320, 120, 25, 15, 30],
+            [25, 30, 35, 20, 20, 55, 200, 190, 80, 10, 5, 10],
+            [6, 9, 8, 3, 1, 8, 85, 50, 15, 2, 1, 4],
+            [35, 45, 60, 40, 20, 25, 120, 110, 45, 15, 10, 20],
+            [50, 45, 40, 15, 5, 2, 12, 10, 2, 3, 8, 25]
+        ];
+        var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+        var ROOF_COEFF = [0.85, 0.80, 0.90];
+
+        window.onload = function() {
+            if (localStorage.getItem("dw_cityIdx")) {
+                document.getElementById("citySelect").value = localStorage.getItem("dw_cityIdx");
+            }
+            renderCityTable();
+        };
+
+        function renderCityTable() {
+            var c = parseInt(document.getElementById("citySelect").value) || 0;
+            var areaM2 = parseFloat(localStorage.getItem("dw_areaM2")) || 252.929;
+            var roofIdx = parseInt(localStorage.getItem("dw_roofIndex")) || 0;
+            var tankerPrice = parseFloat(localStorage.getItem("dw_tankerPrice")) || 1500;
+
+            localStorage.setItem("dw_cityIdx", c);
+
+            var maxL = 0;
+            var monthlyL = [];
+            for (var m = 0; m < 12; m++) {
+                var l = areaM2 * CITY_RAIN[c][m] * ROOF_COEFF[roofIdx] * 0.90;
+                monthlyL.push(l);
+                if (l > maxL) maxL = l;
+            }
+
+            var totalRain = 0;
+            var totalL = 0;
+            var totalS = 0;
+            var tbody = document.getElementById("cityTableBody");
+            tbody.innerHTML = "";
+
+            for (var m = 0; m < 12; m++) {
+                var r = CITY_RAIN[c][m];
+                var l = monthlyL[m];
+                var s = (l / 1000.0) * tankerPrice;
+                var pct = maxL > 0 ? Math.round((l / maxL) * 100) : 0;
+
+                totalRain += r;
+                totalL += l;
+                totalS += s;
+
+                tbody.innerHTML += "<tr>" +
+                    "<td><strong>" + MONTHS[m] + "</strong></td>" +
+                    "<td>" + r + " mm</td>" +
+                    "<td>" + Math.round(l).toLocaleString() + " L</td>" +
+                    "<td>PKR " + Math.round(s).toLocaleString() + "</td>" +
+                    "<td><div class='bar-wrap'><div class='bar-fill' style='width:" + pct + "%'></div></div></td>" +
+                    "</tr>";
+            }
+
+            localStorage.setItem("dw_cityAnnualL", totalL);
+            localStorage.setItem("dw_cityAnnualS", totalS);
+
+            document.getElementById("cityRainTotal").textContent = totalRain + " mm";
+            document.getElementById("cityLitresTotal").textContent = Math.round(totalL).toLocaleString() + " L";
+            document.getElementById("citySavingsTotal").textContent = "PKR " + Math.round(totalS).toLocaleString();
+        }
+    </script>
+</body>
+</html>
