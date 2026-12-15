@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tank & Savings - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="calculator.html">Calculator</a>
+                <a href="scenarios.html">Scenarios</a>
+                <a href="tank.html" class="active">Tank & Savings</a>
+                <a href="cities.html">City Profiles</a>
+                <a href="checklist.html">Readiness Check</a>
+                <a href="summary.html">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Storage Tank Sizer &amp; Water Tanker Savings</h2>
+            <p>Calculate recommended tank capacity (rounded to the nearest 500 L) and estimate your financial savings in PKR.</p>
+
+            <div class="grid-2" style="margin-top: 16px;">
+                <div>
+                    <div class="form-group">
+                        <label for="peopleInput">Number of People in Household</label>
+                        <input type="number" id="peopleInput" min="1" max="100" value="4">
+                    </div>
+                    <div class="form-group">
+                        <label for="usageInput">Daily Water Use per Person (Litres)</label>
+                        <input type="number" id="usageInput" min="10" max="1000" value="135">
+                    </div>
+                    <div class="form-group">
+                        <label for="dryDaysInput">Dry Days Tank Should Cover</label>
+                        <input type="number" id="dryDaysInput" min="1" max="365" value="30">
+                    </div>
+                    <div class="form-group">
+                        <label for="tankerPriceInput">Tanker Rate (PKR per 1,000 Litres)</label>
+                        <input type="number" id="tankerPriceInput" min="1" value="1500">
+                    </div>
+                    <div class="form-group">
+                        <label for="setupCostInput">Estimated Installation Cost (PKR)</label>
+                        <input type="number" id="setupCostInput" min="1000" value="45000">
+                    </div>
+                    <button class="btn" onclick="calculateTankAndSavings()">Calculate Tank &amp; Savings</button>
+                    <a href="cities.html" class="btn btn-secondary">Next: City Profiles</a>
+                </div>
+
+                <div>
+                    <div class="stat-box" style="margin-bottom: 12px;">
+                        <div class="label">Dry-Spell Water Demand</div>
+                        <div class="value" id="outDemand">0 Litres</div>
+                    </div>
+                    <div class="stat-box" style="margin-bottom: 12px;">
+                        <div class="label">Recommended Tank Size</div>
+                        <div class="value" id="outTank">0 Litres</div>
+                    </div>
+                    <div class="stat-box" style="margin-bottom: 12px;">
+                        <div class="label">Estimated Tanker Savings</div>
+                        <div class="value" id="outSavings">PKR 0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Estimated Payback</div>
+                        <div class="value" id="outPayback">-</div>
+                    </div>
+                    <div class="note-box" id="tankNote">
+                        Compare your collected rainwater with household dry-day demand.
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        window.onload = function() {
+            if (localStorage.getItem("dw_people")) document.getElementById("peopleInput").value = localStorage.getItem("dw_people");
+            if (localStorage.getItem("dw_usage")) document.getElementById("usageInput").value = localStorage.getItem("dw_usage");
+            if (localStorage.getItem("dw_dryDays")) document.getElementById("dryDaysInput").value = localStorage.getItem("dw_dryDays");
+            if (localStorage.getItem("dw_tankerPrice")) document.getElementById("tankerPriceInput").value = localStorage.getItem("dw_tankerPrice");
+            if (localStorage.getItem("dw_setupCost")) document.getElementById("setupCostInput").value = localStorage.getItem("dw_setupCost");
+            calculateTankAndSavings();
+        };
+
+        function calculateTankAndSavings() {
+            var people = parseInt(document.getElementById("peopleInput").value) || 4;
+            var usage = parseFloat(document.getElementById("usageInput").value) || 135;
+            var dryDays = parseInt(document.getElementById("dryDaysInput").value) || 30;
+            var tankerPrice = parseFloat(document.getElementById("tankerPriceInput").value) || 1500;
+            var setupCost = parseFloat(document.getElementById("setupCostInput").value) || 45000;
+
+            var demand = people * usage * dryDays;
+            var tankSize = Math.ceil(demand / 500.0) * 500;
+
+            var collected = parseFloat(localStorage.getItem("dw_lastLitres")) || 0;
+            var savedPKR = (collected / 1000.0) * tankerPrice;
+            var payback = savedPKR > 0 ? (setupCost / savedPKR).toFixed(1) + " periods" : "Set yield first";
+
+            localStorage.setItem("dw_people", people);
+            localStorage.setItem("dw_usage", usage);
+            localStorage.setItem("dw_dryDays", dryDays);
+            localStorage.setItem("dw_tankerPrice", tankerPrice);
+            localStorage.setItem("dw_setupCost", setupCost);
+            localStorage.setItem("dw_tankSize", tankSize);
+            localStorage.setItem("dw_lastSaved", savedPKR);
+
+            document.getElementById("outDemand").textContent = Math.round(demand).toLocaleString() + " Litres";
+            document.getElementById("outTank").textContent = tankSize.toLocaleString() + " Litres";
+            document.getElementById("outSavings").textContent = "PKR " + Math.round(savedPKR).toLocaleString();
+            document.getElementById("outPayback").textContent = payback;
+
+            if (collected > 0) {
+                var coverage = Math.round((collected / demand) * 100);
+                document.getElementById("tankNote").textContent =
+                    "Your current rainwater harvest (" + Math.round(collected).toLocaleString() +
+                    " L) covers " + coverage + "% of your " + dryDays + "-day household demand.";
+            } else {
+                document.getElementById("tankNote").innerHTML =
+                    'Set your roof area and rainfall on the <a href="calculator.html">Calculator</a> page to compute exact PKR savings.';
+            }
+        }
+    </script>
+</body>
+</html>
