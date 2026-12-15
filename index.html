@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html" class="active">Home</a>
+                <a href="calculator.html">Calculator</a>
+                <a href="scenarios.html">Scenarios</a>
+                <a href="tank.html">Tank & Savings</a>
+                <a href="cities.html">City Profiles</a>
+                <a href="checklist.html">Readiness Check</a>
+                <a href="summary.html">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Dropwise Rooftop Rainwater Collection System</h1>
+            <p>Plan rooftop water harvesting, compare rainfall scenarios, estimate storage tank sizes, check tanker cost savings, and review Pakistani city rainfall profiles across 7 connected pages.</p>
+            <a href="calculator.html" class="btn">Start Yield Calculator</a>
+            <a href="cities.html" class="btn btn-secondary">Explore City Rainfall</a>
+        </section>
+
+        <section class="card">
+            <h2>Current Saved Household Setup</h2>
+            <div class="grid-3">
+                <div class="stat-box">
+                    <div class="label">Roof Area &amp; Material</div>
+                    <div class="value" id="homeRoof">Not Set</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">Selected Rainfall</div>
+                    <div class="value" id="homeRain">Not Set</div>
+                </div>
+                <div class="stat-box">
+                    <div class="label">Estimated Harvest</div>
+                    <div class="value" id="homeLitres">0 Litres</div>
+                </div>
+            </div>
+            <div class="note-box">
+                Values entered on any page stay connected across all 7 pages automatically.
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Project Modules (7 Connected Pages)</h2>
+            <div class="grid-2">
+                <div>
+                    <h3>1. Home Overview</h3>
+                    <p>Displays your active roof setup, rainfall input, and quick navigation to every module.</p>
+                    <h3>2. Yield Calculator</h3>
+                    <p>Converts Marla, Sq.Ft, or m² into square meters and calculates harvested litres after 10% first-flush loss.</p>
+                    <h3>3. Rainfall Scenarios</h3>
+                    <p>Compares Low (50%), Normal (100%), and Heavy (150%) rainfall yields with visual bars.</p>
+                    <h3>4. Tank &amp; Savings Planner</h3>
+                    <p>Sizes your storage tank in 500 L increments and calculates tanker savings in PKR and payback periods.</p>
+                </div>
+                <div>
+                    <h3>5. City Rainfall Profiles</h3>
+                    <p>Provides 12-month rainfall and yield breakdowns for Islamabad, Lahore, Karachi, Peshawar, and Quetta.</p>
+                    <h3>6. Site Readiness Checklist</h3>
+                    <p>Reviews the 4-stage filtration setup and scores your rooftop readiness out of 100%.</p>
+                    <h3>7. Saved Summary Report</h3>
+                    <p>Combines your latest calculations, tank estimate, readiness score, and city choice in one final report.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        var roofs = ["Concrete (RCC)", "Clay / concrete tiles", "Metal sheet"];
+        var areaM2 = parseFloat(localStorage.getItem("dw_areaM2")) || 0;
+        var roofIdx = parseInt(localStorage.getItem("dw_roofIndex")) || 0;
+        var rainMm = parseFloat(localStorage.getItem("dw_rainfallMm")) || 0;
+        var litres = parseFloat(localStorage.getItem("dw_lastLitres")) || 0;
+
+        if (areaM2 > 0) {
+            document.getElementById("homeRoof").textContent = areaM2.toFixed(1) + " m² (" + roofs[roofIdx] + ")";
+        }
+        if (rainMm > 0) {
+            document.getElementById("homeRain").textContent = rainMm.toFixed(1) + " mm";
+        }
+        if (litres > 0) {
+            document.getElementById("homeLitres").textContent = Math.round(litres).toLocaleString() + " L";
+        }
+    </script>
+</body>
+</html>
