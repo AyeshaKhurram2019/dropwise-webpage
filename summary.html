@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Saved Summary - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="calculator.html">Calculator</a>
+                <a href="scenarios.html">Scenarios</a>
+                <a href="tank.html">Tank & Savings</a>
+                <a href="cities.html">City Profiles</a>
+                <a href="checklist.html">Readiness Check</a>
+                <a href="summary.html" class="active">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Complete Dropwise Project Summary</h2>
+            <p>This page brings together your saved inputs and results from all connected pages.</p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Recorded Value</th>
+                    </tr>
+                </thead>
+                <tbody id="summaryTable"></tbody>
+            </table>
+
+            <div style="margin-top: 18px;">
+                <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+                <button class="btn btn-secondary" onclick="resetAllData()">Reset All Saved Values</button>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        var ROOF_NAMES = ["Concrete (RCC)", "Clay / concrete tiles", "Metal sheet"];
+        var CITY_NAMES = ["Islamabad", "Lahore", "Karachi", "Peshawar", "Quetta"];
+
+        window.onload = renderSummary;
+
+        function renderSummary() {
+            var areaM2 = parseFloat(localStorage.getItem("dw_areaM2")) || 0;
+            var roofIdx = parseInt(localStorage.getItem("dw_roofIndex")) || 0;
+            var rainMm = parseFloat(localStorage.getItem("dw_rainfallMm")) || 0;
+            var litres = parseFloat(localStorage.getItem("dw_lastLitres")) || 0;
+            var tankSize = parseInt(localStorage.getItem("dw_tankSize")) || 0;
+            var tankerPrice = parseFloat(localStorage.getItem("dw_tankerPrice")) || 1500;
+            var savedPKR = parseFloat(localStorage.getItem("dw_lastSaved")) || 0;
+            var cityIdx = parseInt(localStorage.getItem("dw_cityIdx")) || 0;
+            var cityL = parseFloat(localStorage.getItem("dw_cityAnnualL")) || 0;
+            var readiness = parseInt(localStorage.getItem("dw_readinessPct")) || 0;
+
+            var rows = [
+                ["Roof Area", areaM2 > 0 ? areaM2.toFixed(1) + " m²" : "Not set"],
+                ["Roof Material", ROOF_NAMES[roofIdx]],
+                ["Period Rainfall", rainMm > 0 ? rainMm.toFixed(1) + " mm" : "Not set"],
+                ["Collected Water (Period)", Math.round(litres).toLocaleString() + " Litres"],
+                ["Recommended Tank Size", tankSize > 0 ? tankSize.toLocaleString() + " Litres" : "Not calculated"],
+                ["Tanker Rate", "PKR " + tankerPrice.toLocaleString() + " per 1,000 L"],
+                ["Estimated Savings (Period)", "PKR " + Math.round(savedPKR).toLocaleString()],
+                ["Selected City", CITY_NAMES[cityIdx]],
+                ["Annual City Yield (Estimate)", cityL > 0 ? Math.round(cityL).toLocaleString() + " Litres/year" : "Open City Profiles to compute"],
+                ["Site Readiness Score", readiness + "%"]
+            ];
+
+            var tbody = document.getElementById("summaryTable");
+            tbody.innerHTML = "";
+            for (var i = 0; i < rows.length; i++) {
+                tbody.innerHTML += "<tr><td><strong>" + rows[i][0] + "</strong></td><td>" + rows[i][1] + "</td></tr>";
+            }
+        }
+
+        function resetAllData() {
+            var keys = [
+                "dw_areaM2", "dw_roofIndex", "dw_rainfallMm", "dw_lastLitres",
+                "dw_people", "dw_usage", "dw_dryDays", "dw_tankerPrice",
+                "dw_setupCost", "dw_tankSize", "dw_lastSaved", "dw_cityIdx",
+                "dw_cityAnnualL", "dw_cityAnnualS", "dw_checks", "dw_readinessPct"
+            ];
+            for (var i = 0; i < keys.length; i++) {
+                localStorage.removeItem(keys[i]);
+            }
+            renderSummary();
+        }
+    </script>
+</body>
+</html>
