@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rainfall Scenarios - Dropwise</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="nav-bar">
+            <a href="index.html" class="brand">DROPWISE <span>Rainwater Collection Planner</span></a>
+            <nav>
+                <a href="index.html">Home</a>
+                <a href="calculator.html">Calculator</a>
+                <a href="scenarios.html" class="active">Scenarios</a>
+                <a href="tank.html">Tank & Savings</a>
+                <a href="cities.html">City Profiles</a>
+                <a href="checklist.html">Readiness Check</a>
+                <a href="summary.html">Saved Summary</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card">
+            <h2>Rainfall Scenario Comparison</h2>
+            <p>Compare how your saved rooftop performs under Low (50%), Normal (100%), and Heavy (150%) rainfall conditions.</p>
+
+            <div class="grid-2" style="margin-top: 14px;">
+                <div class="form-group">
+                    <label for="baseRainInput">Base Rainfall (mm)</label>
+                    <input type="number" id="baseRainInput" min="0.1" step="0.1" placeholder="e.g. 120">
+                </div>
+                <div style="display: flex; align-items: flex-end; padding-bottom: 14px;">
+                    <button class="btn" onclick="updateScenarios()">Update Scenarios</button>
+                    <a href="tank.html" class="btn btn-secondary">Next: Tank &amp; Savings</a>
+                </div>
+            </div>
+
+            <div id="scenarioAlert" class="note-box">Loading your saved roof setup...</div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Scenario</th>
+                        <th>Rainfall (mm)</th>
+                        <th>Collected Water (Litres)</th>
+                        <th>Relative Yield</th>
+                    </tr>
+                </thead>
+                <tbody id="scenarioBody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <footer>
+        Dropwise - Rooftop Rainwater Harvesting System | Programming Fundamentals Project
+    </footer>
+    <script>
+        var ROOF_COEFF = [0.85, 0.80, 0.90];
+        var ROOF_NAMES = ["Concrete (RCC)", "Clay / concrete tiles", "Metal sheet"];
+
+        window.onload = function() {
+            var rain = parseFloat(localStorage.getItem("dw_rainfallMm")) || 100;
+            document.getElementById("baseRainInput").value = rain;
+            updateScenarios();
+        };
+
+        function updateScenarios() {
+            var areaM2 = parseFloat(localStorage.getItem("dw_areaM2")) || 0;
+            var roofIdx = parseInt(localStorage.getItem("dw_roofIndex")) || 0;
+            var baseRain = parseFloat(document.getElementById("baseRainInput").value);
+
+            if (areaM2 <= 0) {
+                document.getElementById("scenarioAlert").innerHTML =
+                    'Roof area is not set yet. Go to <a href="calculator.html">Yield Calculator</a> first (using 100 m² preview below).';
+                areaM2 = 100;
+            } else {
+                document.getElementById("scenarioAlert").textContent =
+                    "Active Roof: " + areaM2.toFixed(1) + " m² (" + ROOF_NAMES[roofIdx] + ")";
+            }
+
+            if (isNaN(baseRain) || baseRain <= 0) baseRain = 100;
+            localStorage.setItem("dw_rainfallMm", baseRain);
+
+            var scenarios = [
+                { label: "Low Rainfall (50%)", factor: 0.5 },
+                { label: "Normal Rainfall (100%)", factor: 1.0 },
+                { label: "Heavy Rainfall (150%)", factor: 1.5 }
+            ];
+
+            var maxLitres = areaM2 * (baseRain * 1.5) * ROOF_COEFF[roofIdx] * 0.90;
+            var tbody = document.getElementById("scenarioBody");
+            tbody.innerHTML = "";
+
+            for (var i = 0; i < scenarios.length; i++) {
+                var r = baseRain * scenarios[i].factor;
+                var l = areaM2 * r * ROOF_COEFF[roofIdx] * 0.90;
+                var pct = maxLitres > 0 ? Math.round((l / maxLitres) * 100) : 0;
+
+                var row = "<tr>" +
+                    "<td><strong>" + scenarios[i].label + "</strong></td>" +
+                    "<td>" + r.toFixed(1) + " mm</td>" +
+                    "<td>" + Math.round(l).toLocaleString() + " L</td>" +
+                    "<td><div class='bar-wrap'><div class='bar-fill' style='width:" + pct + "%'></div></div></td>" +
+                    "</tr>";
+                tbody.innerHTML += row;
+            }
+        }
+    </script>
+</body>
+</html>
